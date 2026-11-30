@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wallpaper_world2010 – خلفيات وصور</title>
+<meta name="description" content="خلفيات وصور مجانية بجودة عالية، حمّلها بضغطة وحدة.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600&family=Reem+Kufi:wght@600&display=swap">
+<style>
+:root{--bg:#f3efe8;--ink:#1c2130;--mute:#6b6f7a;--card:#fff;--line:#ddd6c9;--acc:#2f5bff}
+@media (prefers-color-scheme:dark){:root{--bg:#10131c;--ink:#eef0f6;--mute:#9aa0b2;--card:#181c28;--line:#272c3b;--acc:#7f9bff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Readex Pro",Tahoma,sans-serif;line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font-family:"Reem Kufi",Tahoma,sans-serif;font-size:clamp(2.2rem,8vw,4rem);margin:12px 0 4px;line-height:1.1}
+.sub{color:var(--mute);margin:0 0 20px}
+.bar{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px}
+.bar button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 16px;cursor:pointer;white-space:nowrap}
+.bar button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}}
+.it{border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.it button{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer}
+.it img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block}
+.it .row{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;font-size:.9rem}
+.it a{color:var(--acc);text-decoration:none;font-weight:600}
+.lb{position:fixed;inset:0;background:rgba(8,10,16,.92);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.lb.on{display:flex}
+.box{max-width:min(460px,100%);display:flex;flex-direction:column;gap:12px;align-items:center}
+.box img{max-width:100%;max-height:76vh;border-radius:18px}
+.box a,.box button{font:inherit;background:#fff;color:#111;border:0;border-radius:99px;padding:8px 22px;cursor:pointer;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="name"></h1>
+  <p class="sub" id="tag"></p>
+  <div class="bar" id="bar"></div>
+  <div class="grid" id="grid"></div>
+</div>
+<div class="lb" id="lb"><div class="box"><img id="lbimg" alt=""><a id="lbdl" download>تحميل</a><button id="close">إغلاق</button></div></div>
+<script>
+var data,cur="الكل";
+function $(i){return document.getElementById(i)}
+fetch("images.json").then(function(r){return r.json()}).then(function(d){
+  d.items.forEach(function(i){i.name=i.file;i.file=encodeURI(i.file)});data=d;$("name").textContent=d.site;$("tag").textContent=d.tagline;document.title=d.site+" – خلفيات وصور";render();
+});
+function render(){
+  var cats=["الكل"];data.items.forEach(function(i){if(cats.indexOf(i.cat)<0)cats.push(i.cat)});
+  $("bar").innerHTML="";
+  cats.forEach(function(c){var b=document.createElement("button");b.textContent=c;b.setAttribute("aria-pressed",c===cur);b.onclick=function(){cur=c;render()};$("bar").appendChild(b)});
+  $("grid").innerHTML=data.items.length?"":"<p>ارفع أول صورة للمستودع وغتبان هنا.</p>";
+  data.items.filter(function(i){return cur==="الكل"||i.cat===cur}).forEach(function(it){
+    var d=document.createElement("div");d.className="it";
+    var b=document.createElement("button");var im=document.createElement("img");im.src=it.file;im.alt=it.title;im.loading="lazy";b.appendChild(im);
+    b.onclick=function(){$("lbimg").src=it.file;$("lbimg").alt=it.title;$("lbdl").href=it.file;$("lbdl").setAttribute("download",it.name);$("lb").classList.add("on")};
+    var r=document.createElement("div");r.className="row";
+    var s=document.createElement("span");s.textContent=it.title;
+    var a=document.createElement("a");a.href=it.file;a.setAttribute("download",it.name);a.textContent="تحميل";
+    r.appendChild(s);r.appendChild(a);d.appendChild(b);d.appendChild(r);$("grid").appendChild(d);
+  });
+}
+$("close").onclick=function(){$("lb").classList.remove("on")};
+$("lb").onclick=function(e){if(e.target===$("lb"))$("lb").classList.remove("on")};
+</script>
+</body>
+</html>
